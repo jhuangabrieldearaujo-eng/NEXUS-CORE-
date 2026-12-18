@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050b08">
+  <meta name="description" content="N.E.X.U.S. — assistente pessoal experimental">
+  <title>N.E.X.U.S. — Standalone</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+:root{--bg:#050b08;--panel:#09140e;--line:#1d5031;--green:#65ff9b;--green2:#25c96b;--text:#d9f7e2;--muted:#71927c;--mono:'Share Tech Mono',monospace;--display:'Rajdhani',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#10291a 0%,#07110b 43%,#030704 100%);color:var(--text);font-family:var(--display);padding:0 16px 24px}
+.scanlines{pointer-events:none;position:fixed;inset:0;z-index:4;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,#68ff9b 4px,transparent 5px)}
+.topbar{max-width:1050px;margin:auto;min-height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #21432d;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:39px;height:39px;border:1px solid var(--green);display:grid;place-items:center;color:var(--green);font:24px var(--mono);box-shadow:0 0 16px #25c96b44}
+h1{font:700 23px var(--display);letter-spacing:5px;margin:0;color:var(--green)}.brand small{font:9px var(--mono);letter-spacing:1px;color:var(--muted)}
+.system-state{font:10px var(--mono);color:var(--green);letter-spacing:1px;display:flex;align-items:center;gap:8px}.pulse{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green);animation:blink 1.8s infinite}
+.layout{max-width:1050px;margin:22px auto;display:grid;grid-template-columns:1.05fr 1fr;gap:14px}
+.panel{background:linear-gradient(145deg,#0b1a11ee,#07100bee);border:1px solid var(--line);box-shadow:0 12px 40px #0008,inset 0 0 24px #1d50310c;position:relative;overflow:hidden}
+.panel:before{content:"";position:absolute;top:0;left:0;width:44px;height:2px;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hero{padding:22px 20px 16px;min-height:440px}.eyebrow{font:10px var(--mono);letter-spacing:2px;color:var(--muted)}
+.core-stage{height:280px;display:grid;place-items:center;position:relative}
+.core{width:164px;height:164px;border:1px solid #53ed8a;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 20px #27d86c55,inset 0 0 25px #27d86c22;position:relative;animation:corePulse 4s infinite}
+.core:before{content:"";position:absolute;inset:13px;border:1px dashed #52e987;border-radius:50%;animation:rotate 18s linear infinite}
+.core-inner{width:94px;height:94px;border:2px solid var(--green);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1d11;box-shadow:inset 0 0 24px #38e87844}
+.core-inner span{font:40px var(--mono);color:var(--green);text-shadow:0 0 15px var(--green)}.core-inner small{font:9px var(--mono);letter-spacing:3px;color:#a5ffc0}
+.orbit{position:absolute;border:1px solid #2c9b5555;border-radius:50%;width:220px;height:220px;transform:rotateX(65deg)}.orbit-b{width:245px;height:245px;transform:rotateY(65deg) rotateX(15deg);border-style:dotted}
+.core.listening{filter:brightness(1.8);box-shadow:0 0 45px #65ff9b99,inset 0 0 35px #65ff9b44}
+.core-caption{text-align:center;color:var(--green);font:11px var(--mono);letter-spacing:3px;margin-top:-5px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:27px;padding-top:14px;border-top:1px solid #1b3c27}
+.metrics div{display:flex;flex-direction:column;gap:5px}.metrics small{font:8px var(--mono);color:var(--muted)}.metrics b{font:12px var(--mono);color:var(--green)}
+.console{padding:20px;min-height:440px;display:flex;flex-direction:column}.section-head{display:flex;justify-content:space-between;align-items:center}h2{font:600 25px var(--display);letter-spacing:2px;margin:3px 0 12px}
+button{font-family:var(--mono);cursor:pointer}.ghost{border:1px solid #28583a;background:transparent;color:#8fcca2;padding:7px 10px;font-size:9px}
+.conversation{height:242px;overflow:auto;border-block:1px solid #1b3c27;padding:12px 4px;margin:4px 0 12px;scrollbar-color:#28613c #08120b;scrollbar-width:thin}
+.entry{margin:0 0 14px;font-size:14px}.speaker{font:10px var(--mono);letter-spacing:1px;color:var(--green)}.entry p{margin:4px 0 0;line-height:1.45;color:#c1ddc9}.entry.user .speaker{color:#b4c9bb}.entry.user p{color:#e8f5eb}
+.command-form{display:flex;gap:8px}input{width:100%;min-width:0;background:#030a06;border:1px solid #28583a;color:var(--text);padding:12px;font:13px var(--mono);outline:none}input:focus{border-color:var(--green);box-shadow:0 0 0 2px #65ff9b19}
+.send{border:1px solid var(--green2);background:#123a20;color:var(--green);padding:0 13px;font-size:10px;white-space:nowrap}.voice-button{margin-top:9px;width:100%;padding:12px;border:1px solid #2c7846;background:#0c2514;color:var(--green);font:10px var(--mono);letter-spacing:1px}.mic-icon{font-size:16px;margin-right:8px}
+.hint{font:8px var(--mono);color:#587662;line-height:1.6;margin-top:10px}
+.quick{grid-column:1/-1;padding:17px 20px}.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}.quick-grid button{text-align:left;background:#0a1a10;border:1px solid #1d5031;color:var(--green);padding:12px;font-size:12px}.quick-grid button span{display:block;color:var(--muted);font-size:8px;margin-top:5px}
+footer{max-width:1050px;margin:24px auto 0;text-align:center;color:#4f7159;font:9px var(--mono);letter-spacing:2px}
+@keyframes rotate{to{transform:rotate(360deg)}}@keyframes corePulse{50%{box-shadow:0 0 34px #27d86c77,inset 0 0 30px #27d86c33}}@keyframes blink{50%{opacity:.35}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{min-height:390px}.console{min-height:420px}.quick{grid-column:auto}.quick-grid{grid-template-columns:1fr 1fr}.topbar{align-items:flex-start;padding:16px 0;flex-direction:column}.system-state{align-self:flex-end}.core-stage{height:245px}.metrics small{font-size:7px}.metrics b{font-size:10px}}
+
+</style>
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">N</span><div><h1>N.E.X.U.S.</h1><small>NEURAL EXECUTION &amp; UNIVERSAL SYSTEM</small></div></div>
+    <div class="system-state"><span class="pulse"></span><span id="systemStatus">SISTEMA PRONTO</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="hero panel">
+      <div class="eyebrow">NÚCLEO DE OPERAÇÕES // 01</div>
+      <div class="core-stage">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="core" id="core"><div class="core-inner"><span>N</span><small>ONLINE</small></div></div>
+      </div>
+      <div class="core-caption" id="coreCaption">AGUARDANDO INSTRUÇÕES</div>
+      <div class="metrics">
+        <div><small>ESTADO DO NÚCLEO</small><b id="coreState">ESTÁVEL</b></div>
+        <div><small>MEMÓRIA LOCAL</small><b id="memoryCount">0 REGISTROS</b></div>
+        <div><small>HORÁRIO LOCAL</small><b id="clock">--:--:--</b></div>
+      </div>
+    </section>
+
+    <section class="console panel">
+      <div class="section-head"><div><span class="eyebrow">CANAL DE COMUNICAÇÃO</span><h2>Console</h2></div><button class="ghost" id="clearBtn" type="button">LIMPAR</button></div>
+      <div id="conversation" class="conversation" role="log" aria-live="polite">
+        <div class="entry nexus"><span class="speaker">N.E.X.U.S.</span><p>Sistemas inicializados. Estou pronto para receber instruções. Recomendo começar com “ajuda”.</p></div>
+      </div>
+      <form id="commandForm" class="command-form">
+        <input id="commandInput" type="text" placeholder="Insira uma instrução..." autocomplete="off" aria-label="Comando">
+        <button class="send" type="submit">ENVIAR <span>↗</span></button>
+      </form>
+      <button class="voice-button" id="voiceButton" type="button"><span class="mic-icon">◉</span><span id="voiceLabel">INICIAR COMANDO DE VOZ</span></button>
+      <div class="hint">DICA: “QUE HORAS SÃO?”, “QUAL É A DATA?” OU “ABRIR PESQUISA SOBRE ARANHAS”.</div>
+    </section>
+
+    <section class="quick panel">
+      <div class="eyebrow">ATALHOS DO SISTEMA</div>
+      <div class="quick-grid">
+        <button data-command="Ajuda">AJUDA<span>COMANDOS DISPONÍVEIS</span></button>
+        <button data-command="Que horas são?">HORÁRIO<span>RELÓGIO LOCAL</span></button>
+        <button data-command="Qual é a data de hoje?">DATA<span>CALENDÁRIO LOCAL</span></button>
+        <button data-command="Status do sistema">DIAGNÓSTICO<span>ESTADO DOS MÓDULOS</span></button>
+      </div>
+    </section>
+  </main>
+  <footer>N.E.X.U.S. // PROTÓTIPO 0.1.0 // EXECUÇÃO LOCAL</footer>
+
+  <script>
+/* N.E.X.U.S. / MEMORY — armazenamento local simples */
+(function () {
+  const KEY = "nexus.conversation.v1";
+  function read() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch (_) { return []; }
+  }
+  window.NexusMemory = {
+    all: read,
+    add(role, text) {
+      const items = read();
+      items.push({ role, text, at: new Date().toISOString() });
+      localStorage.setItem(KEY, JSON.stringify(items.slice(-100)));
+      return items.length;
+    },
+    clear() { localStorage.removeItem(KEY); },
+    count() { return read().length; }
+  };
+})();
+
+/* N.E.X.U.S. / PERSONALITY */
+window.NexusPersonality = {
+  name: "N.E.X.U.S.",
+  respond(text) {
+    const openings = [
+      "Certamente.",
+      "Solicitação compreendida.",
+      "À disposição.",
+      "Análise concluída."
+    ];
+    return text;
+  },
+  fallback() {
+    return "Comando registrado. Ainda não possuo um módulo para executá-lo. " +
+      "Estou em desenvolvimento — a eficiência exige etapas, infelizmente.";
+  }
+};
+
+/* N.E.X.U.S. / VOICE — APIs de voz do navegador */
+(function () {
+  let recognition = null;
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "pt-BR";
+    utterance.rate = 0.94;
+    utterance.pitch = 0.82;
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => v.lang.toLowerCase() === "pt-br") ||
+                  voices.find(v => v.lang.toLowerCase().startsWith("pt"));
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.speak(utterance);
+  }
+  function listen(onText, onState, onError) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      onError("Reconhecimento de voz não suportado neste navegador. Tente o Chrome atualizado.");
+      return;
+    }
+    recognition = new SpeechRecognition();
+    recognition.lang = "pt-BR";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => onState(true);
+    recognition.onend = () => onState(false);
+    recognition.onerror = e => onError("Falha no reconhecimento: " + e.error);
+    recognition.onresult = e => onText(e.results[0][0].transcript);
+    try { recognition.start(); } catch (_) { onError("O microfone já está em uso ou não pôde ser iniciado."); }
+  }
+  window.NexusVoice = { speak, listen };
+})();
+
+/* N.E.X.U.S. / COMMAND ROUTER — comandos locais e explícitos */
+(function () {
+  const normalize = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function route(raw) {
+    const q = normalize(raw.trim());
+    if (!q) return { text: "Não recebi uma instrução válida." };
+
+    if (/\b(ola|bom dia|boa tarde|boa noite)\b/.test(q))
+      return { text: "Saudações. N.E.X.U.S. operacional e aguardando instruções." };
+    if (q.includes("ajuda") || q.includes("comandos"))
+      return { text: "Comandos disponíveis: saudação, horário, data, status, limpar memória e pesquisar [termo]." };
+    if (q.includes("hora") || q.includes("horario"))
+      return { text: "Horário local: " + new Date().toLocaleTimeString("pt-BR") + "." };
+    if (q.includes("data") || q.includes("dia de hoje"))
+      return { text: "Hoje é " + new Date().toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }) + "." };
+    if (q.includes("status") || q.includes("diagnostico"))
+      return { text: "Núcleo: estável. Interface: ativa. Memória local: disponível. Voz: depende do suporte do navegador." };
+    if (q.includes("limpar memoria") || q.includes("limpar conversa"))
+      return { text: "CONFIRM_CLEAR" };
+    if (q.startsWith("pesquisar ") || q.startsWith("pesquise ")) {
+      const term = raw.trim().replace(/^pesquis(ar|e)\s+/i, "");
+      return { text: "Preparando pesquisa por: " + term, action: "search", term };
+    }
+    if (q.includes("quem e voce") || q.includes("seu nome"))
+      return { text: "Sou N.E.X.U.S., um assistente pessoal experimental. Formal, analítico e, quando necessário, discretamente irônico." };
+    return { text: window.NexusPersonality.fallback() };
+  }
+  window.NexusRouter = { route };
+})();
+
+/* N.E.X.U.S. / APPLICATION */
+(function () {
+  const $ = id => document.getElementById(id);
+  const log = $("conversation"), input = $("commandInput");
+  function add(role, text) {
+    const row = document.createElement("div");
+    row.className = "entry " + (role === "Você" ? "user" : "nexus");
+    const who = document.createElement("span"); who.className = "speaker"; who.textContent = role;
+    const p = document.createElement("p"); p.textContent = text;
+    row.append(who, p); log.appendChild(row); log.scrollTop = log.scrollHeight;
+    window.NexusMemory.add(role, text);
+    $("memoryCount").textContent = window.NexusMemory.count() + " REGISTROS";
+  }
+  function respond(text, say = true) {
+    add("N.E.X.U.S.", text);
+    $("coreCaption").textContent = "PROCESSAMENTO CONCLUÍDO";
+    $("coreState").textContent = "ESTÁVEL";
+    if (say) window.NexusVoice.speak(text);
+  }
+  function execute(raw) {
+    if (!raw.trim()) return;
+    add("Você", raw);
+    $("coreCaption").textContent = "ANALISANDO INSTRUÇÃO";
+    $("systemStatus").textContent = "PROCESSANDO";
+    const result = window.NexusRouter.route(raw);
+    if (result.text === "CONFIRM_CLEAR") {
+      const ok = window.confirm("Deseja apagar o histórico local desta sessão?");
+      if (ok) { window.NexusMemory.clear(); log.innerHTML = ""; $("memoryCount").textContent = "0 REGISTROS"; respond("Histórico local apagado."); }
+      else respond("Operação cancelada. A memória permanece intacta.");
+    } else {
+      respond(result.text);
+      if (result.action === "search") {
+        const url = "https://www.google.com/search?q=" + encodeURIComponent(result.term);
+        window.open(url, "_blank", "noopener");
+      }
+    }
+    $("systemStatus").textContent = "SISTEMA PRONTO";
+  }
+  $("commandForm").addEventListener("submit", e => { e.preventDefault(); execute(input.value); input.value = ""; });
+  $("voiceButton").addEventListener("click", () => {
+    window.NexusVoice.listen(
+      text => execute(text),
+      active => {
+        $("core").classList.toggle("listening", active);
+        $("voiceLabel").textContent = active ? "ESCUTANDO..." : "INICIAR COMANDO DE VOZ";
+        $("coreCaption").textContent = active ? "CANAL DE VOZ ATIVO" : "AGUARDANDO INSTRUÇÕES";
+      },
+      message => respond(message)
+    );
+  });
+  $("clearBtn").addEventListener("click", () => {
+    if (window.confirm("Apagar as mensagens exibidas e a memória local?")) {
+      window.NexusMemory.clear(); log.innerHTML = "";
+      $("memoryCount").textContent = "0 REGISTROS";
+      respond("Histórico removido. Um novo começo, portanto.");
+    }
+  });
+  document.querySelectorAll("[data-command]").forEach(btn => btn.addEventListener("click", () => execute(btn.dataset.command)));
+  function tick() { $("clock").textContent = new Date().toLocaleTimeString("pt-BR"); }
+  tick(); setInterval(tick, 1000);
+  $("memoryCount").textContent = window.NexusMemory.count() + " REGISTROS";
+  $("systemStatus").textContent = "SISTEMA PRONTO";
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  }
+})();
+
+</script>
+</body>
+</html>
